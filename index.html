@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pong</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="game" width="800" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+// Scores
+let scoreA = 0;
+let scoreB = 0;
+
+// Paddles
+const paddleHeight = 100;
+const paddleWidth = 10;
+
+let paddleA = { x: 20, y: 250 };
+let paddleB = { x: 770, y: 250 };
+
+// Ball
+let ball = {
+    x: 400,
+    y: 300,
+    r: 8,
+    dx: 4,
+    dy: 4
+};
+
+// Controls
+document.addEventListener("keydown", e => {
+    if (e.key === "w") paddleA.y -= 30;
+    if (e.key === "s") paddleA.y += 30;
+    if (e.key === "ArrowUp") paddleB.y -= 30;
+    if (e.key === "ArrowDown") paddleB.y += 30;
+});
+
+function drawRect(x, y, w, h) {
+    ctx.fillStyle = "white";
+    ctx.fillRect(x, y, w, h);
+}
+
+function drawBall() {
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+    ctx.fillStyle = "white";
+    ctx.fill();
+}
+
+function drawText() {
+    ctx.font = "20px Courier";
+    ctx.fillText(`Player A: ${scoreA}`, 150, 30);
+    ctx.fillText(`Player B: ${scoreB}`, 500, 30);
+}
+
+function resetBall() {
+    ball.x = 400;
+    ball.y = 300;
+    ball.dx *= -1;
+}
+
+function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw
+    drawRect(paddleA.x, paddleA.y, paddleWidth, paddleHeight);
+    drawRect(paddleB.x, paddleB.y, paddleWidth, paddleHeight);
+    drawBall();
+    drawText();
+
+    // Move ball
+    ball.x += ball.dx;
+    ball.y += ball.dy;
+
+    // Wall collision
+    if (ball.y < 0 || ball.y > 600) ball.dy *= -1;
+
+    // Paddle collision
+    if (
+        ball.x < paddleA.x + paddleWidth &&
+        ball.y > paddleA.y &&
+        ball.y < paddleA.y + paddleHeight
+    ) ball.dx *= -1;
+
+    if (
+        ball.x > paddleB.x &&
+        ball.y > paddleB.y &&
+        ball.y < paddleB.y + paddleHeight
+    ) ball.dx *= -1;
+
+    // Scoring
+    if (ball.x < 0) {
+        scoreB++;
+        resetBall();
+    }
+
+    if (ball.x > 800) {
+        scoreA++;
+        resetBall();
+    }
+
+    requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
